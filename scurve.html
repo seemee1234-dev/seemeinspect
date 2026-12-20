@@ -16,7 +16,7 @@
   <style>
     /* ========================================================
        MANDATORY UNIVERSAL TYPOGRAPHY & EXECUTIVE DARK THEME
-       Kanit 300 Light, Crisp, No Glow, Inspect Q Signature
+       Kanit 300 Light, Crisp, No Glow, Project Standard
        ======================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -711,7 +711,7 @@
       }
     }
 
-    /* Bottom Navigation Bar (Mobile View matching Inspect Q) */
+    /* Bottom Navigation Bar (Mobile View matching ) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -815,7 +815,9 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="pill-btn gold" onclick="window.print()">🖨️ พิมพ์ / ส่งออก PDF</button>
+      <a href="1week.html" class="pill-btn cyan">📆 แผน 1 สัปดาห์</a>
+      <a href="3week.html" class="pill-btn gold">📅 แผน 3 สัปดาห์ (Lookahead)</a>
+      <button class="pill-btn" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
       <button class="pill-btn cyan" onclick="scrollToSection('entrySection')">✏️ กรอก % ผลงานจริง</button>
       <button class="pill-btn" onclick="saveData()">💾 บันทึกข้อมูล</button>
       <button class="pill-btn" onclick="resetToExcelDefaults()">🔄 ค่าเดิม Excel</button>
@@ -858,7 +860,10 @@
         <span class="lbl">การคิดน้ำหนักงาน (Weight)</span>
         <span class="val">100.00% ตามมูลค่างาน</span>
       </div>
-      
+      <div class="meta-chip">
+        <span class="lbl">ช่องทางตรวจสอบ (LINE OA)</span>
+        <span class="val gold">The Origin Pattaya</span>
+      </div>
     </div>
 
     <!-- Executive KPI Row -->
@@ -1044,6 +1049,7 @@
       </div>
     </section>
 
+    <!-- Footer Lock &  Line Contact -->
     
   </main>
 
@@ -1056,6 +1062,14 @@
     <a href="#entrySection" class="nav-btn" onclick="makeActive(this)">
       <span class="nav-icon">✏️</span>
       <span>กรอก % จริง</span>
+    </a>
+    <a href="1week.html" class="nav-btn">
+      <span class="nav-icon">📆</span>
+      <span>แผน 1 วีค</span>
+    </a>
+    <a href="3week.html" class="nav-btn">
+      <span class="nav-icon">📅</span>
+      <span>แผน 3 วีค</span>
     </a>
     <a href="#tableSection" class="nav-btn" onclick="makeActive(this)">
       <span class="nav-icon">📑</span>
@@ -1248,7 +1262,7 @@
        DATA PERSISTENCE (LocalStorage)
        ======================================================== */
     function loadSavedData() {
-      const saved = localStorage.getItem('inspectq_scurve_actual');
+      const saved = localStorage.getItem('pataya_scurve_actual');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1262,14 +1276,14 @@
     }
 
     function saveData() {
-      localStorage.setItem('inspectq_scurve_actual', JSON.stringify(actualWeekly));
+      localStorage.setItem('pataya_scurve_actual', JSON.stringify(actualWeekly));
       showToast("💾 บันทึกข้อมูลแผนงาน S-Curve สำเร็จเรียบร้อยแล้ว");
     }
 
     function resetToExcelDefaults() {
       if (confirm("ต้องการรีเซ็ตข้อมูลผลงานจริงกลับไปเป็นค่าเริ่มต้นตาม Excel ใช่หรือไม่?")) {
         actualWeekly = [...DEFAULT_ACTUAL_WEEKLY];
-        localStorage.removeItem('inspectq_scurve_actual');
+        localStorage.removeItem('pataya_scurve_actual');
         renderInputGrid();
         recalculateAll();
         showToast("🔄 รีเซ็ตข้อมูลตาม Excel เรียบร้อยแล้ว");
@@ -1851,44 +1865,11 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `INSPECT_Q_SCURVE_MASTER_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `SCURVE_MASTER_PATAYA_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("📥 ส่งออก CSV สำเร็จ");
     }
   </script>
-
-  <!-- Smart Navigation Interceptor: guarantees link clicks work 100% in Telegram (content://), offline files, and mobile browsers -->
-  <script>
-    (function() {
-      const baseLiveUrl = 'https://seemee1234-dev.github.io/seemeinspect/pataya/';
-      function fixLinks() {
-        const isSandboxed = window.location.protocol === 'content:' || window.location.protocol === 'file:' || !window.location.hostname.includes('github.io');
-        document.querySelectorAll('a').forEach(function(el) {
-          const h = el.getAttribute('href');
-          if (!h || h.startsWith('#') || h.startsWith('javascript:')) return;
-          
-          if (!h.startsWith('http')) {
-            el.href = baseLiveUrl + h;
-          }
-          
-          if (isSandboxed) {
-            el.target = '_blank';
-            el.rel = 'noopener noreferrer';
-            el.onclick = function(e) {
-              e.preventDefault();
-              window.open(this.href, '_blank');
-            };
-          }
-        });
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', fixLinks);
-      } else {
-        fixLinks();
-      }
-    })();
-  </script>
-
 </body>
 </html>
