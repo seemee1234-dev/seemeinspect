@@ -664,6 +664,30 @@
     document.body.appendChild(toast);
     document.body.appendChild(pad);
 
+    // Auto-lift dock above any fixed bottom toolbar (e.g., inspector_mobile.html bottom nav)
+    function adjustDockOffset() {
+      var extraBottom = 16;
+      try {
+        var nodes = document.querySelectorAll("nav, footer, div, header");
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (!el || el.id === "iq-thai-voice-dock" || el.id === "iq-thai-voice-toast" || el.id === "iq-thai-voice-pad") continue;
+          var cs = window.getComputedStyle(el);
+          if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
+          var rect = el.getBoundingClientRect();
+          if (rect.height > 24 && rect.height < 120 && rect.width > window.innerWidth * 0.5 && rect.bottom >= window.innerHeight - 10) {
+            extraBottom = Math.max(extraBottom, Math.ceil(rect.height) + 14);
+          }
+        }
+      } catch (e) {}
+      dock.style.bottom = extraBottom + "px";
+      toast.style.bottom = (extraBottom + 56) + "px";
+      pad.style.bottom = (extraBottom + 56) + "px";
+    }
+    adjustDockOffset();
+    window.addEventListener("resize", adjustDockOffset);
+    setTimeout(adjustDockOffset, 600);
+
     document.getElementById("iq-tv-mic-btn").addEventListener("click", function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
